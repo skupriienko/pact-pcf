@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
 //! Pure Safe Rust pre-scan engine for WBCSD PACT Pathfinder v3.0 (PCF) Gate.
-//! Zero unsafe code, zero FFI, communicates via persistent `--worker` JSON-line stdio IPC.
+//! Zero-FFI, memory-safe, communicates via persistent `--worker` JSON-line stdio IPC.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
