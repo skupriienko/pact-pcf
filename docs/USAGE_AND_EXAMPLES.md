@@ -3,7 +3,7 @@
 ## Python API
 
 ```python
-from wbcsd_pact_v3_pcf_gate import PactV3Validator, migrate_v2_to_v3
+from pact_pcf import PactV3Validator, migrate_v2_to_v3
 
 with PactV3Validator() as validator:
     report = validator.validate_footprint(footprint_dict)
@@ -12,13 +12,13 @@ with PactV3Validator() as validator:
 
 ## CLI Subcommands
 
-- `wbcsd-pact-v3-pcf-gate validate <file.json> --json`
-- `wbcsd-pact-v3-pcf-gate validate-events <event.json> --json`
-- `wbcsd-pact-v3-pcf-gate migrate-v2-to-v3 <v2.json> -o <v3.json> --json`
-- `wbcsd-pact-v3-pcf-gate audit-dqi <file.json> --json`
-- `wbcsd-pact-v3-pcf-gate verify-license --json`
-- `wbcsd-pact-v3-pcf-gate benchmark --count 500 --json`
-- `wbcsd-pact-v3-pcf-gate mcp`
+- `pact-pcf validate <file.json> --json`
+- `pact-pcf validate-events <event.json> --json`
+- `pact-pcf migrate-v2-to-v3 <v2.json> -o <v3.json> --json`
+- `pact-pcf audit-dqi <file.json> --json`
+- `pact-pcf verify-license --json`
+- `pact-pcf benchmark --count 500 --json`
+- `pact-pcf mcp`
 
 ## Runnable Examples
 

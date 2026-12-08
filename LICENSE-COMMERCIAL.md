@@ -1,6 +1,6 @@
 # Commercial License & Community Seed Grant (`LICENSE-COMMERCIAL.md`)
 
-**Copyright (c) 2026 Serhii Kupriienko (`wbcsd-pact-v3-pcf-gate`). All rights reserved.**
+**Copyright (c) 2026 Serhii Kupriienko (`pact-pcf`). All rights reserved.**
 
 This repository operates under an **Open-Core Dual-Contour Model** combining an open-source core (**`Apache-2.0`**, [`LICENSE`](LICENSE)) with a commercial **Common Paper Software License Agreement (Version 1.0)** Cover Page (`$149/mo` Enterprise tier).
 
@@ -10,7 +10,7 @@ This repository operates under an **Open-Core Dual-Contour Model** combining an 
 
 The following core components remain permanently free and open-source under the **Apache License, Version 2.0** ([`LICENSE`](LICENSE)):
 
-- Local CLI commands (`wbcsd-pact-v3-pcf-gate validate`, `validate-events`, `migrate-v2-to-v3`, `audit-dqi`, `benchmark`)
+- Local CLI commands (`pact-pcf validate`, `validate-events`, `migrate-v2-to-v3`, `audit-dqi`, `benchmark`)
 - Stateless WBCSD PACT Pathfinder v3.0 `PactV3Validator` and `migrate_v2_to_v3` migrator
 - Pure Safe Rust worker (`rust/src/lib.rs`, `wbcsd-pact-worker`)
 
@@ -31,4 +31,4 @@ Licensor's total cumulative liability shall not exceed 100% of subscription fees
 
 ## 3. Additional Conditions (`"AS IS"` Disclaimer)
 
-`wbcsd-pact-v3-pcf-gate` is a technical pre-flight validator and deterministic migrator. Passing validation (`valid: true`) does not constitute third-party assurance under ISO 14067 / GHG Protocol or replace accredited verification. THE SOFTWARE IS PROVIDED `"AS IS"` WITHOUT WARRANTIES OF ANY KIND.
+`pact-pcf` is a technical pre-flight validator and deterministic migrator. Passing validation (`valid: true`) does not constitute third-party assurance under ISO 14067 / GHG Protocol or replace accredited verification. THE SOFTWARE IS PROVIDED `"AS IS"` WITHOUT WARRANTIES OF ANY KIND.

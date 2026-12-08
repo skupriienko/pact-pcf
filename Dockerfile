@@ -13,5 +13,5 @@ RUN pip install --no-cache-dir -e . && \
 
 USER appuser
 
-ENTRYPOINT ["wbcsd-pact-v3-pcf-gate"]
+ENTRYPOINT ["pact-pcf"]
 CMD ["--help"]

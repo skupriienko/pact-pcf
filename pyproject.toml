@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "wbcsd-pact-v3-pcf-gate"
-version = "1.0.0"
-description = "Zero-dependency WBCSD PACT Pathfinder v3.0 (PCF) & CloudEvents Pre-Flight Validator, v2->v3 Migrator, and DQI/Assurance Gate"
+name = "pact-pcf"
+version = "1.0.1"
+description = "Stop broken Scope 3 carbon footprint exchanges before they fail WBCSD PACT v3.0 API gates: pre-flight PCF & CloudEvents validator, v2->v3 migrator, and DQI/assurance auditor."
 readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
@@ -53,20 +53,20 @@ dev = [
 ]
 
 [project.scripts]
-wbcsd-pact-v3-pcf-gate = "wbcsd_pact_v3_pcf_gate.cli:main"
-wbcsd-pact-v3-pcf-gate-mcp = "wbcsd_pact_v3_pcf_gate.mcp_server:main"
+pact-pcf = "pact_pcf.cli:main"
+pact-pcf-mcp = "pact_pcf.mcp_server:main"
 
 [project.urls]
 Homepage = "https://skupriienko.github.io/"
-Repository = "https://github.com/skupriienko/wbcsd-pact-v3-pcf-gate"
+Repository = "https://github.com/skupriienko/pact-pcf"
 Interactive_Lab = "https://skupriienko.github.io/#ai-lab"
-Issues = "https://github.com/skupriienko/wbcsd-pact-v3-pcf-gate/issues"
+Issues = "https://github.com/skupriienko/pact-pcf/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-wbcsd_pact_v3_pcf_gate = ["py.typed", "rust_core/py.typed"]
+pact_pcf = ["py.typed", "rust_core/py.typed"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"
@@ -91,5 +91,5 @@ warn_return_any = true
 warn_unused_configs = true
 
 [tool.mutmut]
-paths_to_mutate = ["src/wbcsd_pact_v3_pcf_gate/"]
+paths_to_mutate = ["src/pact_pcf/"]
 tests_dir = ["tests/"]

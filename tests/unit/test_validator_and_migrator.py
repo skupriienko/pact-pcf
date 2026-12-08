@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from wbcsd_pact_v3_pcf_gate import (
+from pact_pcf import (
     PactV3Validator,
     check_license,
     migrate_v2_to_v3,

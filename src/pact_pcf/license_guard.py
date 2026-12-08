@@ -1,4 +1,4 @@
-"""Dual-contour license guard for wbcsd-pact-v3-pcf-gate (Apache-2.0 / Commercial $149/mo)."""
+"""Dual-contour license guard for pact-pcf (Apache-2.0 / Commercial $149/mo)."""
 
 from __future__ import annotations
 

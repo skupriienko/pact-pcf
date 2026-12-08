@@ -1,6 +1,12 @@
 # Changelog
 
-All notable changes to `wbcsd-pact-v3-pcf-gate` will be documented in this file.
+All notable changes to `pact-pcf` will be documented in this file.
+
+## [1.0.1] - 2026-12-08
+
+### Changed
+- Renamed package and repository from `wbcsd-pact-v3-pcf-gate` to `pact-pcf` (`pact_pcf`).
+- Polished `README.md` and `pyproject.toml` with pain-first positioning and added `docs/spec.md`.
 
 ## [1.0.0] - 2026-12-07
 
@@ -11,5 +17,5 @@ All notable changes to `wbcsd-pact-v3-pcf-gate` will be documented in this file.
 - **CloudEvents `/3/events` Validator**: Validates `org.wbcsd.pact.ProductFootprint.*` CloudEvents v1.0 envelopes.
 - **Deterministic `v2.x -> v3.0.0` Migrator**: Converts PACT v2.x payloads to `3.0.0` with full change audit trail.
 - **Pure Safe Rust Worker (`wbcsd-pact-worker`)**: `#![forbid(unsafe_code)]` persistent `--worker` JSON-line stdio subprocess IPC with pure-Python fallback.
-- **CLI & MCP `2026-07-28` Server**: `wbcsd-pact-v3-pcf-gate` CLI (7 subcommands) and `wbcsd-pact-v3-pcf-gate-mcp` (7 tools, 4 MiB stdin guard).
+- **CLI & MCP `2026-07-28` Server**: `pact-pcf` CLI (7 subcommands) and `pact-pcf-mcp` (7 tools, 4 MiB stdin guard).
 - **Dual-Contour Licensing**: Apache-2.0 Community Seed (`<200` employees) + `$149/mo` Commercial Enterprise guard.

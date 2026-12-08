@@ -6,9 +6,9 @@ import json
 from pathlib import Path
 from typing import Any
 
-from wbcsd_pact_v3_pcf_gate.cli import main as cli_main
-from wbcsd_pact_v3_pcf_gate.mcp_server import MAX_MESSAGE_BYTES, handle_jsonrpc, handle_raw_line
-from wbcsd_pact_v3_pcf_gate.rust_core import RustWorkerClient
+from pact_pcf.cli import main as cli_main
+from pact_pcf.mcp_server import MAX_MESSAGE_BYTES, handle_jsonrpc, handle_raw_line
+from pact_pcf.rust_core import RustWorkerClient
 
 
 def test_cli_validate_migrate_audit_benchmark(

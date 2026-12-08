@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 import uuid
 
-from wbcsd_pact_v3_pcf_gate import PactV3Validator
+from pact_pcf import PactV3Validator
 
 
 def main() -> None:

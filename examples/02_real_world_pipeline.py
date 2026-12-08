@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import uuid
 
-from wbcsd_pact_v3_pcf_gate import PactV3Validator, migrate_v2_to_v3
+from pact_pcf import PactV3Validator, migrate_v2_to_v3
 
 
 def main() -> None:

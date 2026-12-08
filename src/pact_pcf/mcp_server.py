@@ -14,7 +14,7 @@ from .validator import PactV3Validator
 
 MCP_PROTOCOL_VERSION = "2026-07-28"
 MAX_MESSAGE_BYTES = 4 * 1024 * 1024  # 4 MiB stdio frame guard
-SERVER_NAME = "wbcsd-pact-v3-pcf-gate"
+SERVER_NAME = "pact-pcf"
 SERVER_VERSION = "1.0.0"
 
 _TOOLS: list[dict[str, Any]] = [
@@ -276,7 +276,7 @@ def serve_stdio(stdin: BinaryIO | None = None, stdout: BinaryIO | None = None) -
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entrypoint for wbcsd-pact-v3-pcf-gate-mcp."""
+    """Entrypoint for pact-pcf-mcp."""
     _ = argv
     return serve_stdio()
 

@@ -6,7 +6,7 @@ import copy
 from datetime import date
 from typing import Any
 
-from wbcsd_pact_v3_pcf_gate import PactV3Validator
+from pact_pcf import PactV3Validator
 
 
 def test_exempted_emissions_exact_5_percent_boundary(valid_v3_footprint: dict[str, Any]) -> None:

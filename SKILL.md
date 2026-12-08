@@ -1,9 +1,9 @@
 ---
-name: wbcsd-pact-v3-pcf-gate
+name: pact-pcf
 description: Validate WBCSD PACT Pathfinder v3.0 ProductFootprints, CloudEvents (/3/events), DQI/assurance, and migrate v2.x payloads to v3.0.0.
 ---
 
-# WBCSD PACT Pathfinder v3.0 (PCF) Gate (`wbcsd-pact-v3-pcf-gate`)
+# WBCSD PACT Pathfinder v3.0 (PCF) Gate (`pact-pcf`)
 
 ## Capabilities
 
@@ -16,9 +16,9 @@ description: Validate WBCSD PACT Pathfinder v3.0 ProductFootprints, CloudEvents 
 ## CLI & MCP Usage
 
 ```bash
-wbcsd-pact-v3-pcf-gate validate footprint.json --json
-wbcsd-pact-v3-pcf-gate validate-events event.json --json
-wbcsd-pact-v3-pcf-gate migrate-v2-to-v3 v2_footprint.json --json
-wbcsd-pact-v3-pcf-gate audit-dqi footprint.json --json
-wbcsd-pact-v3-pcf-gate-mcp
+pact-pcf validate footprint.json --json
+pact-pcf validate-events event.json --json
+pact-pcf migrate-v2-to-v3 v2_footprint.json --json
+pact-pcf audit-dqi footprint.json --json
+pact-pcf-mcp
 ```

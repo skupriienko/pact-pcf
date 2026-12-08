@@ -1,4 +1,4 @@
-"""Property-based deterministic tests for wbcsd-pact-v3-pcf-gate."""
+"""Property-based deterministic tests for pact-pcf."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from wbcsd_pact_v3_pcf_gate import PactV3Validator, migrate_v2_to_v3
-from wbcsd_pact_v3_pcf_gate.models import DECLARED_UNITS
+from pact_pcf import PactV3Validator, migrate_v2_to_v3
+from pact_pcf.models import DECLARED_UNITS
 
 
 @pytest.mark.parametrize("unit", sorted(DECLARED_UNITS))

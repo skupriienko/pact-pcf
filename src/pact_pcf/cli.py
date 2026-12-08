@@ -1,4 +1,4 @@
-"""Command-line interface for wbcsd-pact-v3-pcf-gate."""
+"""Command-line interface for pact-pcf."""
 
 from __future__ import annotations
 
@@ -83,7 +83,7 @@ def _emit(payload: dict[str, Any], *, as_json: bool) -> None:
 def build_parser() -> argparse.ArgumentParser:
     """Construct the CLI argument parser."""
     parser = argparse.ArgumentParser(
-        prog="wbcsd-pact-v3-pcf-gate",
+        prog="pact-pcf",
         description="WBCSD PACT Pathfinder v3.0 (PCF) & CloudEvents Pre-Flight Gate",
     )
     sub = parser.add_subparsers(dest="command", required=True)
@@ -121,7 +121,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entrypoint for wbcsd-pact-v3-pcf-gate."""
+    """CLI entrypoint for pact-pcf."""
     parser = build_parser()
     args = parser.parse_args(argv)
 

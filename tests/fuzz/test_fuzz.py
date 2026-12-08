@@ -5,8 +5,8 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from wbcsd_pact_v3_pcf_gate import PactV3Validator, migrate_v2_to_v3
-from wbcsd_pact_v3_pcf_gate.mcp_server import handle_raw_line
+from pact_pcf import PactV3Validator, migrate_v2_to_v3
+from pact_pcf.mcp_server import handle_raw_line
 
 
 def test_validator_handles_arbitrary_shapes() -> None:

@@ -1,6 +1,6 @@
 [package]
 name = "wbcsd_pact_worker"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "Pure Safe Rust (--worker JSON-line stdio IPC) pre-scan engine for WBCSD PACT Pathfinder v3.0"
 license = "Apache-2.0"

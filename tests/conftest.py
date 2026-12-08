@@ -1,4 +1,4 @@
-"""Shared pytest fixtures for wbcsd-pact-v3-pcf-gate 5-tier test suite."""
+"""Shared pytest fixtures for pact-pcf 5-tier test suite."""
 
 from __future__ import annotations
 
