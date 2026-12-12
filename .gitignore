@@ -14,3 +14,7 @@ rust/target/
 venv/
 *.sqlite
 *.db
+
+.mutmut-cache
+mutants/
+target/

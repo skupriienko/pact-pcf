@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=75.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pact-pcf"
-version = "1.0.1"
+version = "1.0.2"
 description = "Stop broken Scope 3 carbon footprint exchanges before they fail WBCSD PACT v3.0 API gates: pre-flight PCF & CloudEvents validator, v2->v3 migrator, and DQI/assurance auditor."
 readme = "README.md"
 authors = [
@@ -46,8 +46,8 @@ dependencies = []
 dev = [
   "pytest>=8.0.0",
   "pytest-cov>=5.0.0",
-  "ruff>=0.4.0",
-  "mypy>=1.10.0",
+  "ruff>=0.11.0",
+  "mypy>=1.14.0",
   "bandit>=1.7.0",
   "build>=1.2.0"
 ]
