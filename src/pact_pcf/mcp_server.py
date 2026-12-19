@@ -32,7 +32,7 @@ _TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "pact_validate_footprints_response",
-        "description": "Validate a /3/footprints response envelope (`{\"data\": [...]}`).",
+        "description": 'Validate a /3/footprints response envelope (`{"data": [...]}`).',
         "inputSchema": {
             "type": "object",
             "properties": {

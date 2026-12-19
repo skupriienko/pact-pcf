@@ -53,15 +53,11 @@ UN_REGIONS: frozenset[str] = frozenset(
 
 FOOTPRINT_STATUSES: frozenset[str] = frozenset({"Active", "Deprecated"})
 
-ASSURANCE_COVERAGE: frozenset[str] = frozenset(
-    {"corporate level", "product line", "PCF system", "product level"}
-)
+ASSURANCE_COVERAGE: frozenset[str] = frozenset({"corporate level", "product line", "PCF system", "product level"})
 
 ASSURANCE_LEVELS: frozenset[str] = frozenset({"limited", "reasonable"})
 
-ASSURANCE_BOUNDARIES: frozenset[str] = frozenset(
-    {"Gate-to-Gate", "Cradle-to-Gate", "Cradle-to-Grave"}
-)
+ASSURANCE_BOUNDARIES: frozenset[str] = frozenset({"Gate-to-Gate", "Cradle-to-Gate", "Cradle-to-Grave"})
 
 DQR_DIMENSIONS: tuple[str, ...] = (
     "technologicalDQR",
@@ -105,8 +101,7 @@ PACT_V3_RULES: tuple[dict[str, str], ...] = (
         "code": "PACT-005",
         "name": "GeographyMutualExclusivity",
         "description": (
-            "Enforces mutual exclusivity between geographyCountry (ISO-3166-1 alpha-2) "
-            "and geographyRegionOrSubregion."
+            "Enforces mutual exclusivity between geographyCountry (ISO-3166-1 alpha-2) and geographyRegionOrSubregion."
         ),
     },
     {
@@ -134,8 +129,7 @@ PACT_V3_RULES: tuple[dict[str, str], ...] = (
         "code": "PACT-009",
         "name": "DqiAndAssuranceTyping",
         "description": (
-            "Validates dqi (coveragePercent 0..100, 5 DQR dimensions 1.0..3.0) "
-            "and third-party assurance typing."
+            "Validates dqi (coveragePercent 0..100, 5 DQR dimensions 1.0..3.0) and third-party assurance typing."
         ),
     },
     {

@@ -78,9 +78,7 @@ class PactV3Validator:
         ref_date = reference_date or datetime.now(UTC).date()
 
         if not isinstance(payload, dict):
-            issues.append(
-                ValidationIssue("PACT-000", "error", "$", "Payload must be a JSON object.")
-            )
+            issues.append(ValidationIssue("PACT-000", "error", "$", "Payload must be a JSON object."))
             return ValidationReport(
                 valid=False,
                 spec_version=PACT_V3_SPEC_VERSION,
@@ -112,9 +110,7 @@ class PactV3Validator:
         for idx, fp in enumerate(data):
             prefix = f"$.data[{idx}]"
             if not isinstance(fp, dict):
-                issues.append(
-                    ValidationIssue("PACT-000", "error", prefix, "ProductFootprint entry must be an object.")
-                )
+                issues.append(ValidationIssue("PACT-000", "error", prefix, "ProductFootprint entry must be an object."))
                 continue
             self._validate_single_footprint(fp, prefix, ref_date, issues)
 
