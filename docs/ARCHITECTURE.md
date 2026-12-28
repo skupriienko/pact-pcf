@@ -1,83 +1,113 @@
 # pact-pcf — Architecture
 
-## Overview
+## 1. Architectural Overview
 
-`pact-pcf` is a deterministic, local-first validation and compliance gate targeting **WBCSD PACT v3 Product Carbon Footprint**. It runs without external network daemons or SaaS lock-in, exposing reproducible CLI exit codes and machine-readable JSON reports for CI/CD pipelines and AI agent workflows.
+`pact-pcf` (`v1.0.2`) is a zero-runtime-dependency, offline pre-flight validator, **Pathfinder v2.x -> v3.0** migrator, and Data Quality Indicator (DQI) auditor for **WBCSD PACT (Partnership for Carbon Transparency) v3.0** Product Carbon Footprint (PCF) exchanges. It runs on Python 3.11+ standard library alone (`dependencies = []`) and includes an optional zero-unsafe Pure Safe Rust stdio worker (`wbcsd-pact-worker`, `#![forbid(unsafe_code)]`) with exact pure-Python fallback parity.
 
-## Design Goals
+The package ships a typed Python API (`PactV3Validator`, `migrate_v2_to_v3`), a deterministic CLI (`pact-pcf`), and a stdio JSON-RPC 2.0 MCP server (`pact-pcf-mcp`).
 
-1. **Deterministic Verification:** Identical inputs always yield identical findings, severity classifications, and exit codes across developer laptops and CI runners.
-2. **Zero-Daemon Execution:** Runs in-process or via a lightweight CLI without requiring PostgreSQL, Redis, or cloud API keys.
-3. **Fail-Closed Compliance Gates:** Missing required fields, malformed structures, or policy violations produce explicit non-zero exit codes rather than silent warnings.
-4. **Reader-First Diagnostics:** Every finding includes a concise rule identifier, location pointer, remediation hint, and structured JSON serialization.
-5. **Strict Boundary Isolation:** Input parsing avoids shell execution (`shell=False`), bounds payload sizes, and separates pure validation logic from CLI I/O.
-
-## System Topology (ASCII Diagram)
+## 2. Dual-Plane Pipeline Diagram
 
 ```text
-+-----------------------------------------------------------------------+
-|                       Input Artifacts / Payloads                      |
-|         (XML / JSON / CSV / GeoJSON / Archives / CLI Arguments)       |
-+-----------------------------------+-----------------------------------+
-                                    |
-                                    v
-+-----------------------------------------------------------------------+
-|                 Layer 1: Ingestion & Boundary Guards                  |
-|   - Size / depth / encoding checks (UTF-8, strict parse limits)       |
-|   - Schema sniffing & canonical normalization                         |
-+-----------------------------------+-----------------------------------+
-                                    |
-                                    v
-+-----------------------------------------------------------------------+
-|               Layer 2: Deterministic Rule Evaluation                  |
-|   - Domain contract rules for WBCSD PACT v3 Product Carbon Footprint |
-|   - Cross-field invariants, totals, & regulatory policy checks        |
-|   - Zero external network calls during offline validation             |
-+-----------------------------------+-----------------------------------+
-                                    |
-                                    v
-+-----------------------------------------------------------------------+
-|                Layer 3: Findings, Receipts & Reporting                |
-|   - Structured Finding[] records (rule_id, severity, path, message)   |
-|   - Optional SHA-256 integrity digest for audit provenance            |
-|   - CLI exit code (0 = PASS, non-zero = FAIL / POLICY VIOLATION)      |
-+-----------------------------------+-----------------------------------+
-                                    |
-                                    v
-+-----------------------------------------------------------------------+
-|                 Layer 4: Consumers (CI / Humans / MCP)                |
-|   - GitHub Actions / GitLab CI / pre-commit gates                     |
-|   - Developer terminal output & JSON downstream automation            |
-+-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|                         CONTROL PLANE (Python 3.11+)                        |
+|                                                                             |
+|  Pathfinder v2.x or v3.0 ProductFootprint JSON / CloudEvents /3/events      |
+|                                     |                                       |
+|                                     v                                       |
+|  [license_guard.py]  Local Apache-2.0 / Commercial license check            |
+|                                     |                                       |
+|                                     v                                       |
+|  [migrator.py]       Optional deterministic v2.x -> 3.0.0 upgrade           |
+|                      with field-level change audit trail                    |
+|                                     |                                       |
+|                                     v                                       |
+|  [validator.py]      PactV3Validator (models.py typed dataclasses)          |
+|                      - specVersion: "3.0.0" schema checks                   |
+|                      - Biogenic / fossil GHG consistency rules              |
+|                      - exemptedEmissionsPercent <= 5.0%                     |
+|                      - DQR dimensions (1.0..3.0) & assurance metadata       |
+|                      - CloudEvents /3/events envelope validation            |
+|                                     |                                       |
+|                                     v                                       |
+|  [rust_core/]        Persistent --worker JSON-line stdio IPC                |
+|                      (wbcsd-pact-worker, #![forbid(unsafe_code)])           |
+|                      with exact pure-Python fallback parity                 |
+|                                     |                                       |
+|                                     v                                       |
+|  Deterministic Report + Audit Trail -> [cli.py] / [mcp_server.py]           |
++-----------------------------------------------------------------------------+
 ```
 
-## Module Responsibilities
+## 3. Source Module Map (`src/pact_pcf/`)
 
-| Layer | Responsibility | Invariants |
+| Module | Primary Responsibility | Key Contracts / Guarantees |
 | :--- | :--- | :--- |
-| **Ingestion** | Load and normalize input files safely | Strict UTF-8 / size bounds; no unsafe deserialization |
-| **Validator Core** | Evaluate domain & structural rules | Pure functions; deterministic ordering of findings |
-| **Reporter** | Emit human-readable text or JSON | Valid JSON schema on `--json`; predictable exit codes |
-| **CLI / Integration** | Argument parsing & exit-code mapping | Zero side effects when run in check/audit mode |
+| `__init__.py` | Public SDK exports (`PactV3Validator`, `migrate_v2_to_v3`) | Typed (`py.typed`), clean public API |
+| `models.py` | Dataclasses for PCF payloads, findings, and migration logs | JSON-serializable structured schemas |
+| `validator.py` | `PactV3Validator` enforcing PACT v3.0 rules | Biogenic/fossil, `exemptedEmissionsPercent <= 5.0%`, DQR `1.0..3.0` |
+| `migrator.py` | Deterministic `migrate_v2_to_v3()` transformer | Emits full field-level change audit trail |
+| `rust_core/` | Persistent stdio IPC bridge to `wbcsd-pact-worker` | `#![forbid(unsafe_code)]` with exact Python fallback |
+| `license_guard.py` | Local license/entitlement verification | Zero outbound network calls |
+| `cli.py` | CLI entrypoint (`pact-pcf`) | Deterministic CI exit codes & JSON output |
+| `mcp_server.py` | Stdio JSON-RPC 2.0 MCP server (`pact-pcf-mcp`) | Bounded stdio framing; no stdout log leakage |
 
-## Failure Modes & Effects Analysis (AIAG-VDA FMEA)
+## 4. Key PACT v3.0 Compliance Rules
 
-| ID | Failure Mode | Potential Effect | Severity (1-10) | Mitigation |
-| :--- | :--- | :--- | :---: | :--- |
-| **FM-01** | Malformed or truncated input payload | Crash or false pass | 9 | Strict parser with explicit error finding & non-zero exit |
-| **FM-02** | Silent schema/standard version drift | Non-compliant submission rejected downstream | 8 | Explicit version/namespace validation pinned to `WBCSD PACT v3 Product Carbon Footprint` |
-| **FM-03** | Oversized input or nested entity expansion | Memory exhaustion / CI timeout | 8 | Bounded file size checks and safe parser defaults |
-| **FM-04** | Non-deterministic finding order | Flaky CI snapshots and noisy diffs | 5 | Canonical sorting by `(rule_id, path, message)` |
-| **FM-05** | Missing or empty mandatory field | Regulatory/partner rejection | 9 | Fail-closed required-field assertions |
-| **FM-06** | Unintended secret or PII echo in logs | Credential/data leak (`CWE-200`) | 9 | Redact sensitive values in diagnostic output |
+1. **Immutability & Versioning**: Enforces `specVersion: "3.0.0"` and tracks `precedingPfIds` / `Active` vs `Deprecated` semantics during migration.
+2. **Biogenic & Fossil GHG Dual-Reporting**: Validates biogenic/fossil GHG totals so carbon-neutral claims cannot hide fossil emissions.
+3. **Cut-Off Threshold (`exemptedEmissionsPercent <= 5.0%`)**: Flags footprints exceeding PACT's allowed exemption threshold.
+4. **DQR Scoring (`1.0..3.0`)**: Audits Data Quality Indicators across temporal, geographical, and technological representativeness.
+5. **CloudEvents `/3/events` Envelopes**: Validates asynchronous notification payloads (`application/cloudevents+json`).
 
-## Security & Operational Posture
+## 5. Core Design Invariants
 
-- **Offline-First:** No telemetry, phone-home requests, or hidden cloud calls.
-- **Reproducible CI:** Designed to run identically under `pytest`, `pre-commit`, and containerized CI runners.
-- **Primary Standard Reference:** WBCSD PACT v3 Product Carbon Footprint — <https://www.carbon-transparency.org/>
+1. **Zero Runtime Dependencies**: `pyproject.toml` declares `dependencies = []` — runs on Python 3.11+ stdlib.
+2. **Offline Privacy**: Supplier emission factors and bill-of-materials data never leave the local machine or CI runner.
+3. **1:1 Rust/Python Parity**: `wbcsd-pact-worker` and the pure-Python fallback produce identical validation reports.
+4. **Strict Typing & Mutation Testing**: Configured with `mypy --strict`, `ruff` (incl. `S` rules), and `mutmut` on `src/pact_pcf/`.
 
-## Related Documentation
+## 6. AIAG-VDA FMEA (Failure Mode and Effects Analysis)
 
-- [README.md](../README.md) — Quickstart, CLI usage, and license information
-- [COMPETITIVE_RESEARCH.md](COMPETITIVE_RESEARCH.md) — Ecosystem positioning, cited findings, and competitor matrix
+| ID | Failure Mode | Potential Effect | S | O | D | RPN | Mitigation & Control |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| F1 | Stale Pathfinder v2.x payload sent to v3 API | Partner API rejects Scope 3 exchange | 8 | 4 | 1 | 32 | `migrate_v2_to_v3()` upgrades deterministically with audit trail |
+| F2 | Biogenic/fossil GHG totals mismatch | Invalid carbon accounting / audit finding | 9 | 3 | 1 | 27 | `PactV3Validator` checks dual-reporting totals before export |
+| F3 | `exemptedEmissionsPercent > 5.0%` | Non-conformant PCF footprint | 7 | 3 | 1 | 21 | Hard rule check in `validator.py` |
+| F4 | Missing or out-of-range DQR (`1.0..3.0`) | Low-confidence Scope 3 inventory | 6 | 3 | 2 | 36 | Explicit DQR range validation in `validator.py` |
+| F5 | Malformed CloudEvents `/3/events` envelope | Broken async partner notification | 7 | 3 | 1 | 21 | Envelope validation before dispatch |
+| F6 | `wbcsd-pact-worker` binary unavailable | Native acceleration skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
+
+## 7. CLI & MCP Integration Surface
+
+- **Pre-Flight CI Gate**: Invoke `pact-pcf` inside sustainability ETL pipelines before posting footprints to partner `/3/footprints` or `/3/events` APIs.
+- **Migration Audits**: Capture `migrated.migrated_payload` and the accompanying change audit trail when upgrading supplier datasets from Pathfinder v2.x.
+- **Agent / MCP Integration**: Configure `pact-pcf-mcp` in stdio MCP clients for local validation without exposing sensitive supplier data.
+
+## 8. Verification & Quality Gates
+
+- **Test Suite**: `pytest -v --strict-markers`
+- **Lint & Security**: `ruff check` (`E`, `F`, `W`, `I`, `UP`, `B`, `SIM`, `S`) and `bandit`
+- **Strict Typing**: `mypy --strict`
+- **Mutation Testing**: `mutmut` targeting `src/pact_pcf/`
+- **Runnable Examples**: `examples/01_quickstart.py`, `examples/02_real_world_pipeline.py`, `examples/03_edge_cases_and_benchmark.py`
+- **Related Docs**: `docs/spec.md`, `docs/COMPETITIVE_RESEARCH.md`
+
+## 9. Scope Boundaries
+
+`pact-pcf` is strictly a **pre-flight validator, migrator, and DQI auditor**. It does not host HTTP `/3/footprints` endpoints, perform live API conformance testing against remote servers, or directly ingest ILCD/EcoSpold XML without prior conversion to Pathfinder JSON.
+
+## 10. Glossary
+
+- **DQI / DQR**: Data Quality Indicator / Rating (`1.0..3.0` scale in PACT v3.0).
+- **PACT**: WBCSD Partnership for Carbon Transparency (formerly Pathfinder Framework).
+- **PCF**: Product Carbon Footprint (`cradle-to-gate` GHG intensity per declared unit).
+- **CloudEvents**: CNCF specification for asynchronous event envelopes (`/3/events`).
+
+*Verified for `pact-pcf` `v1.0.2` (`Apache-2.0`).*
+
+## 11. Operational Notes
+
+- Run `pact-pcf --help` for subcommand options and JSON output modes.
+- Keep `wbcsd-pact-worker` built in release mode for high-volume supplier batch validation.
+- Store the migration change audit trail alongside upgraded v3.0 footprints.

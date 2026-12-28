@@ -1,105 +1,131 @@
-# pact-pcf — Competitive Research (2024–2026)
+# pact-pcf — Competitive Research
 
 ## Executive Summary
 
-Teams implementing **WBCSD PACT v3 Product Carbon Footprint** typically choose between three classes of tooling: heavyweight enterprise SaaS platforms, general-purpose schema validators, or brittle ad-hoc scripts. `pact-pcf` occupies the **local-first, deterministic CI/CD compliance gate** niche—delivering fast, offline, zero-daemon verification with machine-readable findings and predictable exit codes.
+With **WBCSD PACT Methodology v3.0** (launched **30 April 2025**) superseding Pathfinder v2.x, Scope 3 Category 1 supply-chain carbon exchanges require immutable `ProductFootprint` objects (`specVersion: "3.0.0"`), dual-reported biogenic/fossil GHG metrics, `exemptedEmissionsPercent <= 5.0%`, DQR dimensions (`1.0..3.0`), and `application/cloudevents+json` envelopes for `/3/events`.
 
-## Key Market & Ecosystem Findings (Cited)
+The ecosystem divides into **official WBCSD conformance testbeds** (**`wbcsd/pact-api-testbed`**, **`wbcsd/pact-conformance-service`**) and **enterprise sustainability/LCA platforms** (**Watershed**, **Persefoni**, **Sphera**, **EcoVadis**). `pact-pcf` (`v1.0.2`) fills the zero-dependency, offline Python pre-flight niche—validating v3.0 payloads, migrating legacy v2.x records with an audit trail, and auditing DQR locally with zero data egress and an optional `#![forbid(unsafe_code)]` Rust worker.
 
-1. **Primary Standard Rigor:** Modern compliance workflows anchor directly to authoritative specifications such as **WBCSD PACT v3 Product Carbon Footprint** (<https://www.carbon-transparency.org/>) rather than informal spreadsheets or tribal knowledge.
-2. **Shift-Left CI/CD Gating:** High-velocity Python and Rust tooling ecosystems (exemplified by `astral-sh/uv` at ~90k+ stars and `astral-sh/ruff` at ~50k+ stars) demonstrate that developers strongly prefer single-step, sub-second local CLI gates over slow cloud dashboards (<https://github.com/astral-sh/uv>, <https://github.com/astral-sh/ruff>).
-3. **Structured Machine Readability:** Automated pipelines and AI coding agents increasingly consume structured JSON and MCP-compatible tool outputs via standards like the Model Context Protocol (`modelcontextprotocol/python-sdk`, `FastMCP`) (<https://github.com/modelcontextprotocol/python-sdk>, <https://gofastmcp.com/>).
-4. **Standardized Open-Source Ergonomics:** High-adoption repositories converge on predictable reader-first documentation (`standard-readme`), concise status badges (`shields.io`), and explicit non-goals ("When NOT to Use") (<https://github.com/standard-readme/standard-readme>, <https://github.com/badges/shields>).
-5. **Reproducible Local Tooling:** Enterprises increasingly adopt hybrid or zero-daemon local validators to avoid vendor lock-in, reduce per-transaction SaaS fees, and keep sensitive compliance payloads inside their own CI boundary.
+## Key Research Findings
+
+1. **WBCSD PACT Methodology v3.0 Launched April 2025**: PACT v3.0 bridges **ISO 14067** and the **GHG Protocol Product Standard**, expanding coverage to land-sector emissions/removals, electricity accounting (PPAs/EACs), CCUS, and service-based businesses (https://www.wbcsd.org/actions/pact-methodology-v3/).
+2. **Breaking Changes from v2.x to v3.0 Require Deterministic Migration**: PACT v3.0 introduced immutable footprints (updates require new UUIDs with `precedingPfIds`), replaced OData `$filter` with explicit query parameters, and mandated CloudEvents for async notifications (https://github.com/wbcsd/data-exchange-protocol).
+3. **Official WBCSD Testbed Requires Node.js & Live Endpoints**: `wbcsd/pact-api-testbed` (`npx @wbcsd/pact-api-testbed`) tests live HTTP routes, auth flows, and callbacks against a YAML config—ideal for final server conformance, but heavier than an offline library validator (https://github.com/wbcsd/pact-api-testbed).
+4. **Enterprise Platforms Focus on Modeling & Supplier Networks**: **Watershed** pairs AI research agents with *ecoinvent* databases, **Sphera** provides industrial GaBi LCA rigor, **Persefoni** emphasizes financial-grade regulatory disclosures, and **EcoVadis** leverages its global B2B network for primary PCF exchange (https://watershed.com/, https://sphera.com/, https://www.persefoni.com/, https://ecovadis.com/).
+5. **Dual-Reporting for Biogenic Carbon Prevents Premature Claims**: Aligned with **ISO 14067**, PACT v3.0 mandates reporting metrics both excluding and including biogenic CO₂ uptake—making automated pre-flight checks essential before sharing data downstream (https://www.carbon-transparency.org/).
+6. **Air-Gapped Supplier Data Needs Offline Validation**: Manufacturing bill-of-materials and emission factors are commercially sensitive; running `pact-pcf` locally guarantees zero cloud upload during CI/CD checks.
 
 ## Competitor Profiles
 
-### 1. Enterprise Compliance SaaS Platforms
-- **Strengths:** Full workflow UI, managed partner transmission, legal SLA support, and multi-department RBAC dashboards.
-- **Weaknesses:** High recurring cost, slow procurement/onboarding, cloud data egress requirements, and poor local developer-loop feedback.
+### 1. `wbcsd/pact-api-testbed` (Official OSS)
+- **Category**: Automated API conformance test harness from WBCSD (https://github.com/wbcsd/pact-api-testbed).
+- **Strengths**: Official community testbed verifying live HTTP REST routes, OAuth/auth flows, filters, pagination, and CloudEvents callbacks.
+- **Limitations**: Requires Node.js/npm and a running HTTP server; does not provide a Python SDK, v2.x -> v3.0 payload migrator, or stdio MCP server.
 
-### 2. General-Purpose Schema Validators (JSON Schema / XSD / OpenAPI tools)
-- **Strengths:** Ubiquitous ecosystem support, mature IDE autocomplete, and language-agnostic specifications.
-- **Weaknesses:** Structural validity alone does not capture domain-specific cross-field invariants, business logic, or regulatory compliance rules for **WBCSD PACT v3 Product Carbon Footprint**.
+### 2. `wbcsd/pact-conformance-service` (Official OSS)
+- **Category**: Codebase behind the official PACT Conformance platform (`services.carbon-transparency.org`, https://github.com/wbcsd/pact-conformance-service).
+- **Strengths**: Authoritative verification rules for obtaining official "PACT Conformant" software status.
+- **Limitations**: Designed for certification workflows against hosted endpoints rather than lightweight offline Python CI validation.
 
-### 3. In-House Ad-Hoc Scripts
-- **Strengths:** Zero licensing cost and tailored to one team's immediate edge cases.
-- **Weaknesses:** High maintenance burden, inconsistent error formats, missing negative-case tests, and silent drift when upstream standards evolve.
+### 3. Watershed (*Product Footprints*)
+- **Category**: Enterprise AI-assisted climate & PCF platform (https://watershed.com/).
+- **Strengths**: Uses AI agents plus *ecoinvent* and sector LCA databases to generate PACT-conformant PCFs and simulate procurement changes.
+- **Limitations**: Full commercial platform requiring cloud data ingestion; overkill for deterministic schema validation and v2 -> v3 migration.
 
-## Competitive Comparison Matrix (6+ Dimensions)
+### 4. Sphera (*LCA for Experts / Supply Chain Sustainability*)
+- **Category**: Industrial LCA & supplier sustainability suite (https://sphera.com/).
+- **Strengths**: Deep GaBi industrial LCA databases for chemicals, automotive, and heavy manufacturing, plus Pathfinder-aligned supplier collection.
+- **Limitations**: Heavyweight enterprise licensing and practitioner workflow; not an embeddable zero-dependency Python validator.
 
-| Dimension | `pact-pcf` | Enterprise SaaS Suite | General Schema Validator | Ad-Hoc Scripts |
-| :--- | :--- | :--- | :--- | :--- |
-| **1. Runtime Footprint** | Local zero-daemon CLI / library | Cloud SaaS / hosted platform | Local CLI / library | Local script |
-| **2. Data Privacy / Egress** | 100% offline, zero egress | Payload uploaded to vendor | 100% offline | 100% offline |
-| **3. Domain Rule Depth** | Targeted **WBCSD PACT v3 Product Carbon Footprint** invariants | Broad multi-standard coverage | Structural syntax only | Narrow, brittle rules |
-| **4. CI/CD Automation** | Deterministic JSON & exit codes | API/webhook polling | Exit codes (varies by tool) | Ad-hoc stdout/stderr |
-| **5. Onboarding Speed** | Minutes (local install) | Weeks–months (procurement) | Minutes–hours | Hours–days to write |
-| **6. Total Cost / Licensing** | Open-core / predictable | High per-seat or volume fees | OSS / free | Hidden engineering cost |
-| **7. Audit Reproducibility** | Bit-deterministic findings | Subject to vendor updates | Deterministic | Prone to silent drift |
+### 5. Persefoni
+- **Category**: Enterprise carbon accounting & disclosure platform (https://www.persefoni.com/).
+- **Strengths**: Financial-grade audit readiness aligned with CSRD, SEC, ISSB, and PCAF frameworks.
+- **Limitations**: Focused on corporate/portfolio accounting rather than local PACT v3.0 JSON/CloudEvents pre-flight checks.
 
-## When to Choose Competitors Instead
+### 6. EcoVadis (*PCF Data Exchange*)
+- **Category**: B2B supplier rating & primary PCF exchange network (https://ecovadis.com/).
+- **Strengths**: Massive global network of rated suppliers enabling primary product-footprint sharing at scale.
+- **Limitations**: Commercial network platform requiring cloud uploads rather than a local offline CI gate.
 
-- **Choose an Enterprise SaaS platform** if you require managed government/network transmission, legal indemnity SLAs, non-technical web portals, or multi-tenant approval workflows across hundreds of external vendors.
-- **Choose a general-purpose schema validator** if you only need baseline structural syntax checks and already maintain custom cross-field business rules elsewhere.
-- **Choose custom scripts** only for disposable one-off data migrations that will never run inside recurring CI/CD pipelines.
+## Multi-Dimensional Comparison Matrix
 
-## Verified Primary Sources (2024–2026)
+| Dimension | `pact-pcf` | `wbcsd/pact-api-testbed` | Watershed | Sphera (GaBi) | Persefoni | EcoVadis |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Primary Job** | Offline v3 validator & migrator | Live API testbed | AI PCF modeling | Industrial LCA | Enterprise carbon | B2B PCF network |
+| **v2.x -> v3.0 Migration** | Built-in + audit trail | No | Managed | Managed | No | No |
+| **Biogenic / Fossil Rules** | Built-in (`validator.py`) | API checks | Built-in | Built-in | Corporate | Exchange |
+| **DQR Scoring (`1.0..3.0`)** | Built-in | Schema check | Built-in | Built-in | Framework | Scorecard |
+| **CloudEvents `/3/events`** | Built-in | Built-in | Platform | Platform | No | Platform |
+| **Offline / Zero Egress** | Yes (100% local) | Local CLI | No (cloud) | Hybrid / cloud | No (cloud) | No (cloud) |
+| **Runtime Dependencies** | `0` (pure stdlib) | Node.js / npm | Cloud platform | Enterprise suite | Cloud platform | B2B network |
+| **Safe Rust Worker** | `#![forbid(unsafe_code)]` | No | No | No | No | No |
+| **Stdio MCP Server** | Built-in (`pact-pcf-mcp`) | None | None | None | None | None |
+| **Official Certification** | No (pre-flight) | Yes (testbed) | Platform | Platform | Platform | Network |
+| **License / Cost** | Apache-2.0 / Commercial | Open source | Commercial | Commercial | Commercial | Commercial |
 
-1. **WBCSD PACT v3 Product Carbon Footprint Official Standard / Specification** — <https://www.carbon-transparency.org/>
-2. **`astral-sh/uv`** (Rust+Python hybrid CLI archetype) — <https://github.com/astral-sh/uv>
-3. **`astral-sh/ruff`** (Fast local CI linter archetype) — <https://github.com/astral-sh/ruff>
-4. **`modelcontextprotocol/python-sdk`** (Official MCP SDK) — <https://github.com/modelcontextprotocol/python-sdk>
-5. **`FastMCP`** (Python MCP ecosystem) — <https://gofastmcp.com/>
-6. **`standard-readme/standard-readme`** (README structural standard) — <https://github.com/standard-readme/standard-readme>
-7. **`badges/shields`** (Status badge specification) — <https://github.com/badges/shields>
+## Architectural Differentiators
 
-## Related Documentation
+- **Pre-Flight Migration + Validation**: Unifies `migrate_v2_to_v3()` (with field-level audit trail) and `PactV3Validator` in a single zero-dependency Python package.
+- **100% Local Privacy**: Sensitive supplier emission factors and BoM metadata never leave CI runners or air-gapped environments.
+- **Safe Rust Performance**: Optional `wbcsd-pact-worker` (`#![forbid(unsafe_code)]`) runs persistent JSON-line stdio IPC with exact pure-Python fallback.
 
-- [README.md](../README.md) — Overview, Quickstart, and CLI reference
-- [ARCHITECTURE.md](ARCHITECTURE.md) — System topology, invariants, and AIAG-VDA FMEA
+## When Competitors Are Strictly Superior
 
-## Adoption & Migration Checklist
+- Choose **`wbcsd/pact-api-testbed` / `pact-conformance-service`** when certifying **live HTTP `/3/footprints` API endpoints** for official PACT Conformant status.
+- Choose **Watershed** when you want **AI-assisted portfolio PCF modeling** linked to *ecoinvent* databases and procurement simulations.
+- Choose **Sphera (`LCA for Experts` / GaBi)** when **technical LCA practitioners** need verified industrial manufacturing databases and EPDs.
+- Choose **Persefoni** when prioritizing **financial-grade corporate disclosures** (CSRD, SEC, ISSB, PCAF).
+- Choose **EcoVadis** when **engaging thousands of B2B suppliers** to collect primary product footprint data across an existing network.
 
-1. Run the CLI in audit/report-only mode inside CI to establish a clean baseline.
-2. Review any findings against the authoritative upstream specification and internal policy.
-3. Enable strict non-zero exit codes in pull-request gates to prevent regressions.
-4. Pair JSON findings with downstream dashboards, PR comments, or automated ticketing.
-5. Re-validate fixtures whenever the upstream standard publishes a new minor or major revision.
+## Evaluation Methodology
 
-## Evidence Notes & Methodology
+Each tool was evaluated on documented upstream capabilities: PACT v3.0 compliance, v2 -> v3 migration, DQR/biogenic rules, CloudEvents support, data-egress posture, and operational footprint. No synthetic latency benchmarks against external hosted platforms are claimed.
 
-- Star counts and repository statuses reflect verified 2025–2026 public ecosystem observations.
-- All comparisons focus on publicly documented architectural trade-offs and local CI/CD ergonomics.
-- No speculative benchmarks or unverified vendor pricing figures are claimed.
-- Direct links to primary specifications are included so engineers can independently audit every requirement.
+## Deep-Dive Trade-Offs: Local Pre-Flight vs. Hosted Exchange
 
-## Future Watchlist
+1. **Catching Schema Drift Before Partner Rejection**: Validating `specVersion: "3.0.0"`, `exemptedEmissionsPercent <= 5.0%`, and DQR bounds locally prevents silent Scope 3 data loss at partner gateways.
+2. **Offline Security vs. Network Reach**: `pact-pcf` guarantees zero egress; pair it with `wbcsd/pact-api-testbed` when testing live HTTP server routes.
 
-- **Upstream Specification Updates:** Track minor/major version changes and schema deprecations.
-- **MCP Tool Ecosystem:** Monitor standardization of structured JSON-RPC 2.0 tool schemas for compliance gates.
-- **Supply-Chain Attestation:** Integrate SBOM/OpenVEX and reproducible build digests as standard CI artifacts.
-- **Zero-Toolchain Packaging:** Continue preferring standalone binaries and `abi3` wheels for frictionless adoption.
-- **Hybrid Retrieval:** Where documentation search accompanies rule validation, pair lexical BM25/FTS5 with semantic indexing.
+## Maintenance & Update Cadence
 
-## Detailed Evaluation Rubric
-- **Correctness:** Rule outputs map directly to clauses in the authoritative specification.
-- **Determinism:** Running the validator twice on identical inputs yields byte-identical JSON.
-- **Fail-Closed Safety:** Ambiguous or missing mandatory fields never silently pass.
-- **Zero-Daemon Portability:** Executes identically on Linux, macOS, and Windows CI runners.
-- **Low Cognitive Load:** Findings include rule IDs, concise explanations, and exact fix paths.
-- **Auditability:** Findings can be archived alongside CI build artifacts for compliance reviews.
-- **No Lock-In:** Open standards and local execution avoid proprietary vendor data formats.
-- **Fast Feedback:** Sub-second checks run inside pre-commit hooks as well as pull requests.
-- **Graceful Degradation:** Clear exit codes allow scripts to distinguish syntax errors from policy failures.
-- **Schema Evolution:** Version checks explicitly alert teams when upstream specs introduce breaking changes.
-- **Security Hygiene:** Input parsing avoids shell interpolation and bounds payload memory usage.
-- **Ecosystem Compatibility:** Works cleanly alongside standard linters, formatters, and test runners.
-- **Maintainability:** Modular rule definitions keep updates isolated when standards evolve.
-- **Documentation Parity:** README examples, CLI flags, and MCP tool schemas remain synchronized.
-- **Human + Agent Usability:** Output is readable in terminals and parseable by LLM agents.
-- **Privacy Preservation:** Sensitive regulatory or financial payloads never leave the local machine.
-- **Zero Telemetry:** No analytics pings, tracking headers, or hidden outbound HTTP calls.
-- **License Clarity:** Explicit OSS/open-core licensing simplifies internal legal review.
-- **Test Coverage:** Positive, negative, and boundary fixtures verify every enforced invariant.
-- **Extensibility:** Teams can layer organization-specific policy checks on top of baseline rules.
+- **Quarterly**: Track `wbcsd/data-exchange-protocol` releases and ISO/GHG Protocol Joint Working Group updates.
+- **Per Release**: Re-run `pytest -q --repos pact-pcf` alongside `pytest -v --strict-markers`.
+
+## Frequently Asked Questions (FAQ)
+
+**Q: Does `pact-pcf` replace `wbcsd/pact-api-testbed`?**
+No. Use `pact-pcf` for offline payload validation, v2 -> v3 migration, and DQR auditing in Python/CI; use `wbcsd/pact-api-testbed` to test live HTTP endpoints for official conformance.
+
+**Q: Does `pact-pcf` ingest ILCD or EcoSpold XML directly?**
+No. Convert non-PACT LCA XML formats to Pathfinder JSON before validating with `pact-pcf`.
+
+**Q: Why zero Python runtime dependencies?**
+Pure Python 3.11+ stdlib eliminates supply-chain churn and lets sustainability pipelines run cleanly inside restricted CI runners.
+
+## Summary Recommendation
+
+- **Offline Validation, Migration & DQI**: Adopt `pact-pcf` (`pip install -e .`).
+- **Official API Conformance Testing**: Pair with `wbcsd/pact-api-testbed`.
+- **Enterprise Modeling / Supplier Engagement**: Choose **Watershed**, **Sphera**, **Persefoni**, or **EcoVadis**.
+
+## Sources & References
+
+1. WBCSD PACT Methodology v3.0: https://www.wbcsd.org/actions/pact-methodology-v3/
+2. WBCSD Data Exchange Protocol (`data-exchange-protocol`): https://github.com/wbcsd/data-exchange-protocol
+3. WBCSD PACT API Testbed (`pact-api-testbed`): https://github.com/wbcsd/pact-api-testbed
+4. WBCSD PACT Conformance Service: https://github.com/wbcsd/pact-conformance-service
+5. Carbon Transparency (PACT Portal): https://www.carbon-transparency.org/
+6. Watershed Product Footprints: https://watershed.com/
+7. Sphera Sustainability & LCA: https://sphera.com/
+8. Persefoni Carbon Accounting: https://www.persefoni.com/
+9. EcoVadis PCF Data Exchange: https://ecovadis.com/
+
+*Maintained in `skupriienko/pact-pcf` under Apache-2.0.*
+
+## Glossary
+
+- **BOM**: Bill of Materials representing upstream component inputs in a product footprint.
+- **CCUS**: Carbon Capture, Utilization, and Storage (explicitly addressed in PACT v3.0).
+- **CSRD / CBAM**: EU Corporate Sustainability Reporting Directive & Carbon Border Adjustment Mechanism.
+- **EAC / PPA**: Energy Attribute Certificate / Power Purchase Agreement.
+- **LUC**: Land-Use Change emissions accounted for in PACT Methodology v3.0.
